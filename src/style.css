@@ -26,6 +26,8 @@ canvas {
   background: rgb(10 20 40 / 0.72);
   color: #fff;
   text-align: center;
+  font-family: 'Luckiest Guy', system-ui, sans-serif;
+  letter-spacing: 1px;
 }
 #ui [hidden] {
   display: none;
@@ -34,6 +36,9 @@ canvas {
 #ui h2 {
   margin: 0;
   font-size: 44px;
+  font-weight: 400;
+  color: #ffe135;
+  text-shadow: 0 5px 0 #7a1020;
 }
 #ui p {
   margin: 0;
@@ -47,7 +52,7 @@ canvas {
   border-radius: 12px;
   background: #ff8a1f;
   color: #10233f;
-  font: 800 20px system-ui, sans-serif;
+  font: 400 22px 'Luckiest Guy', system-ui, sans-serif;
 }
 #ui button[data-action='pause'] {
   position: fixed;
