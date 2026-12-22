@@ -1,10 +1,12 @@
-# Gate Runner
+# Flag Number Run
 
 Prototype runner 3D (TypeScript strict, Three.js, Vite, Vitest) untuk satu HP Android.
 
 ## Perintah
 - `npm run dev` — server dev, terbuka di jaringan Wi-Fi
 - `npm run typecheck` / `npm test` / `npm run build` / `npm run preview`
+- `npm run build && npx cap sync android` — salin game ke proyek Android
+- `node tools/make-icons.mjs` — gambar ulang ikon dan splash
 
 ## Struktur
 - `src/core` aturan angka dan state game

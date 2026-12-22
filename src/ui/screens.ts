@@ -21,7 +21,7 @@ export function createScreens(actions: Actions) {
   root.id = 'ui';
   root.innerHTML = `
     <section data-screen="menu">
-      <h1>Gate Runner</h1>
+      <h1>Flag Number Run</h1>
       <p>Kumpulkan angka terbanyak!<br />Kena rintangan, ulang dari awal.</p>
       <p>Skor terbaik: <b data-best></b></p>
       <button data-action="play">Mulai</button>
