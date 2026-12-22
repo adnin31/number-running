@@ -28,6 +28,7 @@ export function createScreens(actions: Actions) {
     </section>
     <button data-screen="running" data-action="pause" aria-label="Jeda">II</button>
     <div data-screen="dying" role="status">
+      <div class="face" aria-hidden="true">😵</div>
       <strong data-death></strong>
       <span>Mulai dari awal…</span>
     </div>
