@@ -116,7 +116,7 @@ describe('tabrakan', () => {
 });
 
 describe('waktu tempuh', () => {
-  test.each([30, 60])('sekitar 27,5 detik di %i fps', (fps) => {
+  test.each([30, 60])('sekitar 19,2 detik di %i fps', (fps) => {
     const game = createGame(tiny({ bossZ: level.bossZ }));
     start(game);
     let frames = 0;
@@ -125,7 +125,7 @@ describe('waktu tempuh', () => {
       frames++;
     }
     // 1e-9: toleransi pembulatan floating point.
-    expect(Math.abs(frames / fps - 27.5)).toBeLessThanOrEqual(1 / fps + 1e-9);
+    expect(Math.abs(frames / fps - level.bossZ / level.speed)).toBeLessThanOrEqual(1 / fps + 1e-9);
   });
 });
 
