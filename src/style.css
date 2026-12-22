@@ -12,3 +12,67 @@ body {
 canvas {
   display: block;
 }
+
+#ui section {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  background: rgb(10 20 40 / 0.72);
+  color: #fff;
+  text-align: center;
+}
+#ui [hidden] {
+  display: none;
+}
+#ui h1,
+#ui h2 {
+  margin: 0;
+  font-size: 44px;
+}
+#ui p {
+  margin: 0;
+  font-size: 18px;
+}
+#ui button {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0 32px;
+  border: 0;
+  border-radius: 12px;
+  background: #ff8a1f;
+  color: #10233f;
+  font: 800 20px system-ui, sans-serif;
+}
+#ui button[data-action='pause'] {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 12px);
+  right: calc(env(safe-area-inset-right) + 12px);
+  width: 52px;
+  height: 52px;
+  padding: 0;
+}
+#debug {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: calc(env(safe-area-inset-left) + 8px);
+  margin: 0;
+  padding: 8px;
+  background: rgb(0 0 0 / 0.65);
+  color: #7dff9b;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 1;
+}
+#error {
+  padding: 24px;
+  white-space: pre-wrap;
+}
+#debug:empty {
+  display: none;
+}

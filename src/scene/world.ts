@@ -4,7 +4,7 @@ import { TRACK_WIDTH } from '../core/move';
 const CAMERA_BACK = 9;
 const CAMERA_HEIGHT = 6.5;
 /** Setengah lebar (unit) yang harus terlihat di posisi karakter. */
-const HALF_VIEW = 3.3;
+const HALF_VIEW = 3.75;
 const CAMERA_DISTANCE = Math.hypot(CAMERA_BACK, CAMERA_HEIGHT - 1);
 
 export function createWorld(length: number) {

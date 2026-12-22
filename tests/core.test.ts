@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { BOSS_DURATION, createGame, moveBy, pause, resume, start, update, type Game } from '../src/core/game';
 import { applyOperation, formatOperation } from '../src/core/numbers';
+import { nextBest } from '../src/core/score';
 import type { Level, Side } from '../src/core/types';
 import data from '../src/level/level-1.json';
 import { validateLevel } from '../src/level/validate';
@@ -185,5 +186,13 @@ describe('simulasi level 1', () => {
 
   test('menabrak keempat rintangan selalu kalah', () => {
     expect(combos.every((c) => play(c, [0, 1, 2, 3]).game.phase === 'lost')).toBe(true);
+  });
+});
+
+describe('skor terbaik', () => {
+  test('hanya diperbarui saat menang', () => {
+    expect(nextBest(100, 150, true)).toBe(150);
+    expect(nextBest(100, 90, true)).toBe(100);
+    expect(nextBest(100, 500, false)).toBe(100);
   });
 });
