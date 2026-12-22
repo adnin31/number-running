@@ -1,17 +1,23 @@
-import * as THREE from 'three';
+import './style.css';
+import { clampDt, clampX } from './core/move';
+import { createDrag } from './input/drag';
+import { createWorld } from './scene/world';
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-document.body.append(renderer.domElement);
+const SPEED = 8;
+const LENGTH = 330;
+const world = createWorld(LENGTH);
+let x = 0;
+let z = 0;
+let last = 0;
 
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 100);
-camera.position.z = 4;
-const box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshNormalMaterial());
-scene.add(box);
+createDrag(world.renderer.domElement, (dx) => {
+  x = clampX(x + dx * world.unitsPerPixel());
+});
 
-renderer.setAnimationLoop((t) => {
-  box.rotation.set(t / 1500, t / 1000, 0);
-  renderer.render(scene, camera);
+world.renderer.setAnimationLoop((now) => {
+  const dt = clampDt(last ? (now - last) / 1000 : 0);
+  last = now;
+  z = Math.min(LENGTH, z + SPEED * dt);
+  world.place(x, z);
+  world.render();
 });
