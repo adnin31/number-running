@@ -116,7 +116,7 @@ describe('tabrakan', () => {
 });
 
 describe('waktu tempuh', () => {
-  test.each([30, 60])('sekitar 41,25 detik di %i fps', (fps) => {
+  test.each([30, 60])('sekitar 27,5 detik di %i fps', (fps) => {
     const game = createGame(tiny({ bossZ: level.bossZ }));
     start(game);
     let frames = 0;
@@ -124,7 +124,7 @@ describe('waktu tempuh', () => {
       update(game, 1 / fps);
       frames++;
     }
-    expect(Math.abs(frames / fps - 41.25)).toBeLessThanOrEqual(1 / fps);
+    expect(Math.abs(frames / fps - 27.5)).toBeLessThanOrEqual(1 / fps);
   });
 });
 

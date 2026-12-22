@@ -1,7 +1,7 @@
 {
   "id": 1,
   "startNumber": 10,
-  "speed": 8,
+  "speed": 12,
   "bossNumber": 100,
   "bossZ": 330,
   "gates": [
