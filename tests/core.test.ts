@@ -124,7 +124,8 @@ describe('waktu tempuh', () => {
       update(game, 1 / fps);
       frames++;
     }
-    expect(Math.abs(frames / fps - 27.5)).toBeLessThanOrEqual(1 / fps);
+    // 1e-9: toleransi pembulatan floating point.
+    expect(Math.abs(frames / fps - 27.5)).toBeLessThanOrEqual(1 / fps + 1e-9);
   });
 });
 
