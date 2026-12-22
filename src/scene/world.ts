@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TRACK_WIDTH } from '../core/move';
+import { createBall } from './ball';
 
 const CAMERA_BACK = 9;
 const CAMERA_HEIGHT = 6.5;
@@ -41,11 +42,8 @@ export function createWorld(length: number) {
   }
   scene.add(stripes);
 
-  const player = new THREE.Mesh(
-    new THREE.CapsuleGeometry(0.45, 0.7, 4, 12),
-    new THREE.MeshLambertMaterial({ color: 0xff8a1f }),
-  );
-  player.position.y = 0.8;
+  const ball = createBall();
+  const player = ball.group;
   scene.add(player);
 
   let unitsPerPixel = 0.017;
@@ -70,6 +68,7 @@ export function createWorld(length: number) {
     place(x: number, z: number) {
       player.position.x = x;
       player.position.z = -z;
+      ball.bounce(z);
       camera.position.set(0, CAMERA_HEIGHT, -z + CAMERA_BACK);
       camera.lookAt(0, 1, -z - 7);
     },

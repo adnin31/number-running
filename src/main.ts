@@ -1,4 +1,5 @@
 import './style.css';
+import { clampDt } from './core/move';
 import { createGame, moveBy, pause, resume, start, update } from './core/game';
 import { nextBest } from './core/score';
 import type { Level } from './core/types';
@@ -49,7 +50,7 @@ function run(level: Level): void {
       saveBest(best);
     }
 
-    objects.sync(game);
+    objects.sync(game, clampDt(seconds));
     world.place(game.x, game.z);
     boss.sync(game, world.player);
     screens.sync(game, best);
