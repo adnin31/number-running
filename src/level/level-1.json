@@ -1,0 +1,21 @@
+{
+  "id": 1,
+  "startNumber": 10,
+  "speed": 8,
+  "bossNumber": 100,
+  "bossZ": 330,
+  "gates": [
+    { "z": 40,  "left": "+15", "right": "x2" },
+    { "z": 90,  "left": "-10", "right": "+20" },
+    { "z": 140, "left": "x2",  "right": "+30" },
+    { "z": 190, "left": "/2",  "right": "-15" },
+    { "z": 240, "left": "x3",  "right": "+40" },
+    { "z": 290, "left": "-20", "right": "+10" }
+  ],
+  "obstacles": [
+    { "z": 65,  "lane": "left",  "damage": 10 },
+    { "z": 115, "lane": "right", "damage": 10 },
+    { "z": 215, "lane": "left",  "damage": 10 },
+    { "z": 265, "lane": "right", "damage": 10 }
+  ]
+}

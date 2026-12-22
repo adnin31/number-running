@@ -1,23 +1,24 @@
 import './style.css';
-import { clampDt, clampX } from './core/move';
+import { createGame, moveBy, start, update } from './core/game';
+import data from './level/level-1.json';
+import { validateLevel } from './level/validate';
 import { createDrag } from './input/drag';
+import { createObjects } from './scene/objects';
 import { createWorld } from './scene/world';
 
-const SPEED = 8;
-const LENGTH = 330;
-const world = createWorld(LENGTH);
-let x = 0;
-let z = 0;
+const level = validateLevel(data);
+const game = createGame(level);
+const world = createWorld(level.bossZ);
+const objects = createObjects(world.scene, world.player, level);
 let last = 0;
 
-createDrag(world.renderer.domElement, (dx) => {
-  x = clampX(x + dx * world.unitsPerPixel());
-});
+createDrag(world.renderer.domElement, (dx) => moveBy(game, dx * world.unitsPerPixel()));
+start(game);
 
 world.renderer.setAnimationLoop((now) => {
-  const dt = clampDt(last ? (now - last) / 1000 : 0);
+  update(game, last ? (now - last) / 1000 : 0);
   last = now;
-  z = Math.min(LENGTH, z + SPEED * dt);
-  world.place(x, z);
+  objects.sync(game);
+  world.place(game.x, game.z);
   world.render();
 });
