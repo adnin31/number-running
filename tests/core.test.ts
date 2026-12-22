@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { createGame, DEATH_DURATION, moveBy, pause, resume, start, update, type Game } from '../src/core/game';
+import { createRotation, HOME, OTHERS } from '../src/core/flags';
 import { ballSize, planDuels } from '../src/core/duel';
 import { applyOperation, formatOperation } from '../src/core/numbers';
 import { nextBest } from '../src/core/score';
@@ -224,5 +225,27 @@ describe('duel akhir', () => {
     expect(ballSize(10)).toBeLessThan(ballSize(235));
     expect(ballSize(1)).toBe(0.6);
     expect(ballSize(9999)).toBe(1.8);
+  });
+});
+
+describe('giliran bendera', () => {
+  test('20 negara tanpa dobel', () => {
+    expect(new Set([HOME, ...OTHERS]).size).toBe(20);
+  });
+
+  test('Indonesia di permainan ke-1, 6, 11; lainnya acak tanpa berulang', () => {
+    const next = createRotation();
+    const players = Array.from({ length: 25 }, (_, n) => next(n).player);
+    players.forEach((code, n) => expect(code === HOME).toBe(n % 5 === 0));
+    expect(new Set(players.filter((code) => code !== HOME).slice(0, 19)).size).toBe(19);
+  });
+
+  test('lawan selalu tiga negara lain', () => {
+    const next = createRotation();
+    for (let n = 0; n < 200; n++) {
+      const { player, rivals } = next(n);
+      expect(new Set([player, ...rivals]).size).toBe(4);
+      expect(rivals).not.toContain(HOME);
+    }
   });
 });

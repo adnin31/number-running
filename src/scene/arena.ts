@@ -2,16 +2,16 @@ import * as THREE from 'three';
 import { ballSize, DUEL_DURATION, planDuels, RIVAL_SHARES } from '../core/duel';
 import type { Game } from '../core/game';
 import type { Level } from '../core/types';
-import { createBall, RADIUS, type Flag } from './ball';
+import { createBall, RADIUS } from './ball';
 import { createLabel } from './label';
 
 type Ball = ReturnType<typeof createBall>;
 
-/** Urutan sama dengan RIVAL_SHARES: Italia, Prancis, lalu Jerman. */
-const RIVALS: { flag: Flag; x: number; z: number }[] = [
-  { flag: { colors: ['#009246', '#ffffff', '#ce2b37'], vertical: true }, x: 1.5, z: 5 },
-  { flag: { colors: ['#0055a4', '#ffffff', '#ef4135'], vertical: true }, x: -1.5, z: 10 },
-  { flag: { colors: ['#111111', '#dd0000', '#ffce00'], vertical: false }, x: 1.2, z: 16 },
+/** Posisi tiga lawan, urutannya sama dengan RIVAL_SHARES. */
+const RIVALS: { x: number; z: number }[] = [
+  { x: 1.5, z: 5 },
+  { x: -1.5, z: 10 },
+  { x: 1.2, z: 16 },
 ];
 
 // Tahapan satu duel, sebagai pecahan dari DUEL_DURATION.
@@ -41,6 +41,7 @@ export function createArena(
   player: Ball,
   level: Level,
   sound: { clang(): void; boom(): void },
+  flags: THREE.Texture[],
 ) {
   const finish = new THREE.InstancedMesh(
     new THREE.BoxGeometry(0.75, 0.02, 0.75),
@@ -58,7 +59,7 @@ export function createArena(
 
   const rivals = RIVALS.map((rival, i) => {
     const strength = Math.round(level.bossNumber * RIVAL_SHARES[i]!);
-    const ball = createBall(rival.flag);
+    const ball = createBall(flags[i]!);
     ball.setSize(ballSize(strength));
     const sword = createSword();
     const facing = rival.x < 0 ? -1 : 1;
@@ -89,6 +90,9 @@ export function createArena(
   let played = 0;
 
   return {
+    setFlags(next: THREE.Texture[]) {
+      rivals.forEach((rival, i) => rival.ball.setFlag(next[i]!));
+    },
     /** Mengembalikan geseran kamera: maju mengikuti duel, dan guncangan saat pedang beradu. */
     sync(game: Game, dt: number): { advance: number; shake: number } {
       if (game.phase !== 'paused') time += dt;

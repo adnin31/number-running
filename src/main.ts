@@ -8,29 +8,43 @@ import type { Level } from './core/types';
 import data from './level/level-1.json';
 import { validateLevel } from './level/validate';
 import { createDrag } from './input/drag';
+import { createRotation } from './core/flags';
 import { createArena } from './scene/arena';
+import { loadFlags } from './scene/flags';
 import { createHazards } from './scene/hazards';
 import { createObjects } from './scene/objects';
 import { createWorld } from './scene/world';
 import { createDebug } from './ui/debug';
 import { createScreens } from './ui/screens';
-import { loadBest, saveBest } from './ui/storage';
+import { loadBest, loadPlayed, saveBest, savePlayed } from './ui/storage';
 
 function run(level: Level): void {
   const game = createGame(level);
-  const world = createWorld(level.bossZ);
+  const flags = loadFlags();
+  const nextLineup = createRotation();
+  let played = loadPlayed();
+  const world = createWorld(level.bossZ, flags.id);
   const sfx = createSfx();
   const objects = createObjects(world.scene, world.ball, level, sfx.shatter);
-  const arena = createArena(world.scene, world.ball, level, sfx);
+  const arena = createArena(world.scene, world.ball, level, sfx, [flags.it, flags.fr, flags.de]);
   const hazards = createHazards(world.scene, world.ball.group, level);
   const debug = createDebug(new URLSearchParams(location.search).get('debug') === '1');
   let best = loadBest();
   let last = 0;
 
+  /** Tiap mulai dari garis start (tombol atau habis celaka) dihitung satu permainan. */
+  function changeFlags(): void {
+    const lineup = nextLineup(played);
+    world.ball.setFlag(flags[lineup.player]);
+    arena.setFlags(lineup.rivals.map((code) => flags[code]));
+    savePlayed(++played);
+  }
+
   const screens = createScreens({
     play() {
       sfx.unlock();
       start(game);
+      changeFlags();
       debug.reset();
     },
     pause: () => pause(game),
@@ -54,6 +68,7 @@ function run(level: Level): void {
 
     const before = game.phase;
     update(game, seconds);
+    if (before === 'dying' && game.phase === 'running') changeFlags();
     if (before !== 'dying' && game.phase === 'dying') sfx.death(level.obstacles[game.hitBy!]!.type);
     if (before !== 'won' && game.phase === 'won') {
       best = nextBest(best, game.score, true);

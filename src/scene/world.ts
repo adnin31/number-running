@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TRACK_WIDTH } from '../core/move';
-import { createBall, INDONESIA } from './ball';
+import { createBall } from './ball';
 import { createSky, skyTexture } from './sky';
 
 const CAMERA_BACK = 9;
@@ -9,7 +9,7 @@ const CAMERA_HEIGHT = 6.5;
 const HALF_VIEW = 3.75;
 const CAMERA_DISTANCE = Math.hypot(CAMERA_BACK, CAMERA_HEIGHT - 1);
 
-export function createWorld(length: number) {
+export function createWorld(length: number, flag: THREE.Texture) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   document.body.prepend(renderer.domElement);
@@ -43,7 +43,7 @@ export function createWorld(length: number) {
   }
   scene.add(stripes);
 
-  const ball = createBall(INDONESIA);
+  const ball = createBall(flag);
   const player = ball.group;
   createSky(scene, length);
   scene.add(player);
