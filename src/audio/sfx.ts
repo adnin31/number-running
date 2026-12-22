@@ -60,6 +60,20 @@ export function createSfx() {
       burst(0.08, 4000, 0.35);
       for (const f of [820, 1240, 2090]) tone('square', f, f * 0.97, 0.3, 0.07);
     },
+    death(type: 'tornado' | 'volcano' | 'hole' | 'flood') {
+      if (type === 'tornado') {
+        for (let i = 0; i < 6; i++) tone('sawtooth', 200 + i * 90, 500 + i * 90, 0.3, 0.06, i * 0.2);
+        burst(1.4, 600, 0.2);
+      } else if (type === 'volcano') {
+        tone('sine', 120, 30, 1.2, 0.7);
+        burst(1, 150, 0.4);
+      } else if (type === 'hole') {
+        tone('triangle', 900, 80, 1.1, 0.3);
+      } else {
+        burst(0.7, 900, 0.4);
+        for (let i = 0; i < 8; i++) tone('sine', 220 + i * 45, 500 + i * 60, 0.12, 0.2, 0.35 + i * 0.13);
+      }
+    },
     fanfare() {
       // Do-mi-sol-do naik, ditutup akor panjang.
       [523, 659, 784].forEach((f, i) => tone('square', f, f, 0.16, 0.09, i * 0.13));

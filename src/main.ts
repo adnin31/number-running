@@ -9,6 +9,7 @@ import data from './level/level-1.json';
 import { validateLevel } from './level/validate';
 import { createDrag } from './input/drag';
 import { createArena } from './scene/arena';
+import { createHazards } from './scene/hazards';
 import { createObjects } from './scene/objects';
 import { createWorld } from './scene/world';
 import { createDebug } from './ui/debug';
@@ -21,6 +22,7 @@ function run(level: Level): void {
   const sfx = createSfx();
   const objects = createObjects(world.scene, world.ball, level, sfx.shatter);
   const arena = createArena(world.scene, world.ball, level, sfx);
+  const hazards = createHazards(world.scene, world.ball.group, level);
   const debug = createDebug(new URLSearchParams(location.search).get('debug') === '1');
   let best = loadBest();
   let last = 0;
@@ -52,6 +54,7 @@ function run(level: Level): void {
 
     const before = game.phase;
     update(game, seconds);
+    if (before !== 'dying' && game.phase === 'dying') sfx.death(level.obstacles[game.hitBy!]!.type);
     if (before !== 'won' && game.phase === 'won') {
       best = nextBest(best, game.score, true);
       saveBest(best);
@@ -63,6 +66,7 @@ function run(level: Level): void {
     const view = arena.sync(game, clampDt(seconds));
     world.camera.position.x = view.shake;
     world.camera.position.z -= view.advance;
+    hazards.sync(game, clampDt(seconds));
     screens.sync(game, best);
     world.render();
     debug.frame(seconds, game, world.renderer.info.render.calls);

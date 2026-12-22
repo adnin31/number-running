@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { TRACK_WIDTH } from '../core/move';
 import { createBall, INDONESIA } from './ball';
+import { createSky, skyTexture } from './sky';
 
 const CAMERA_BACK = 9;
 const CAMERA_HEIGHT = 6.5;
@@ -14,8 +15,8 @@ export function createWorld(length: number) {
   document.body.prepend(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9fd3f5);
-  scene.fog = new THREE.Fog(0x9fd3f5, 45, 90);
+  scene.background = skyTexture();
+  scene.fog = new THREE.Fog(0xbfe6ff, 55, 100);
 
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 120);
   const sun = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -26,7 +27,7 @@ export function createWorld(length: number) {
   const trackLength = length + 60;
   const track = new THREE.Mesh(
     new THREE.BoxGeometry(TRACK_WIDTH, 0.4, trackLength),
-    new THREE.MeshLambertMaterial({ color: 0xe8e4da }),
+    new THREE.MeshLambertMaterial({ color: 0xf4f1ff }),
   );
   track.position.set(0, -0.2, -trackLength / 2 + 15);
   scene.add(track);
@@ -44,6 +45,7 @@ export function createWorld(length: number) {
 
   const ball = createBall(INDONESIA);
   const player = ball.group;
+  createSky(scene, length);
   scene.add(player);
 
   let unitsPerPixel = 0.017;

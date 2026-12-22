@@ -13,7 +13,7 @@ const SIDE_X = { left: -1.5, right: 1.5 } as const;
 const PANEL = { width: 2.85, height: 2.4 } as const;
 const POP_DURATION = 0.25;
 
-/** Gerbang, rintangan, dan angka karakter. Dibuat sekali lalu dipakai ulang tiap ronde. */
+/** Gerbang dan angka karakter. Dibuat sekali lalu dipakai ulang tiap ronde. */
 export function createObjects(
   scene: THREE.Scene,
   ball: Ball,
@@ -49,17 +49,7 @@ export function createObjects(
 
   const shatter = createShatter(scene, PANEL.width, PANEL.height, level.speed);
   const broken = level.gates.map(() => false);
-  const passed = level.obstacles.map(() => false);
   const origin = new THREE.Vector3();
-
-  const obstacleGeometry = new THREE.BoxGeometry(2.8, 0.9, 0.8);
-  const obstacleMaterial = new THREE.MeshLambertMaterial({ color: 0xc62828 });
-  const obstacles = level.obstacles.map((obstacle) => {
-    const mesh = new THREE.Mesh(obstacleGeometry, obstacleMaterial);
-    mesh.position.set(SIDE_X[obstacle.lane], 0.45, -obstacle.z);
-    scene.add(mesh);
-    return mesh;
-  });
 
   const playerLabel = createLabel(2.4, 1.1);
   const sprite = new THREE.Sprite(
@@ -93,14 +83,6 @@ export function createObjects(
         }
         broken[i] = done;
       });
-      // Rintangan hanya hilang kalau tertabrak.
-      obstacles.forEach((mesh, i) => {
-        const done = game.obstaclesDone[i]!;
-        if (!done) mesh.visible = true;
-        else if (!passed[i]) mesh.visible = sideOf(game.x) !== level.obstacles[i]!.lane;
-        passed[i] = done;
-      });
-
       if (game.z === 0) {
         shatter.clear();
         pop = 0;
@@ -121,6 +103,7 @@ export function createObjects(
         size += velocity * step;
       }
       ball.setSize(size);
+      sprite.visible = game.phase !== 'dying';
       sprite.position.y = 1.6 + RADIUS * size;
       playerLabel.set(String(game.number));
     },

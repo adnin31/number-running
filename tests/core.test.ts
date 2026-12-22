@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { createGame, moveBy, pause, resume, start, update, type Game } from '../src/core/game';
+import { createGame, DEATH_DURATION, moveBy, pause, resume, start, update, type Game } from '../src/core/game';
 import { ballSize, planDuels } from '../src/core/duel';
 import { applyOperation, formatOperation } from '../src/core/numbers';
 import { nextBest } from '../src/core/score';
@@ -19,8 +19,8 @@ function finish(game: Game, dt = 1 / 60): void {
   }
 }
 
-/** Mainkan level: pilih sisi tiap gerbang, dan tabrak hanya rintangan yang diminta. */
-function play(choices: Side[], hits: number[] = []) {
+/** Mainkan level: pilih sisi tiap gerbang sambil menghindari semua rintangan. */
+function play(choices: Side[]) {
   const game = createGame(level);
   const history = [game.number];
   start(game);
@@ -30,7 +30,7 @@ function play(choices: Side[], hits: number[] = []) {
     const gateZ = level.gates[gate]?.z ?? Infinity;
     const next = level.obstacles[obstacle];
     if (next && next.z < gateZ) {
-      game.x = xOf(hits.includes(obstacle) ? next.lane : other(next.lane));
+      game.x = xOf(other(next.lane));
     } else if (gate >= 0) {
       game.x = xOf(choices[gate]!);
     }
@@ -75,12 +75,26 @@ describe('tabrakan', () => {
     expect(game.number).toBe(12);
   });
 
-  test('rintangan mengurangi 10 tepat sekali', () => {
-    const game = createGame(tiny({ startNumber: 50, obstacles: [{ z: 2, lane: 'left', damage: 10 }] }));
+  test('kena rintangan mengulang dari awal', () => {
+    const game = createGame(
+      tiny({ gates: [{ z: 1, left: '+5', right: '+5' }], obstacles: [{ z: 2, lane: 'left', type: 'hole' }] }),
+    );
     start(game);
     moveBy(game, -1);
+    while (game.phase === 'running') update(game, 0.05);
+    expect([game.phase, game.hitBy, game.z, game.number]).toEqual(['dying', 0, 2, 15]);
+    for (let t = 0; t <= DEATH_DURATION; t += 0.05) update(game, 0.05);
+    expect([game.phase, game.number, game.hitBy]).toEqual(['running', 10, null]);
+    expect(game.z).toBeLessThan(1);
+    expect(game.gatesDone).toEqual([false]);
+  });
+
+  test('rintangan di sisi lain dilewati', () => {
+    const game = createGame(tiny({ startNumber: 50, obstacles: [{ z: 2, lane: 'left', type: 'flood' }] }));
+    start(game);
+    moveBy(game, 1);
     finish(game);
-    expect(game.score).toBe(40);
+    expect(game.score).toBe(50);
   });
 
   test('angka 0 langsung kalah', () => {
@@ -152,7 +166,8 @@ describe('validasi level', () => {
     ['gates[0].left', { gates: [{ z: 40, left: '*2', right: '+1' }] }],
     ['gates[0].right', { gates: [{ z: 40, left: '+1', right: '/0' }] }],
     ['gates[1].z', { gates: [{ z: 40, left: '+1', right: '+1' }, { z: 30, left: '+1', right: '+1' }] }],
-    ['obstacles[0].lane', { obstacles: [{ z: 40, lane: 'tengah', damage: 10 }] }],
+    ['obstacles[0].lane', { obstacles: [{ z: 40, lane: 'tengah', type: 'hole' }] }],
+    ['obstacles[0].type', { obstacles: [{ z: 40, lane: 'left', type: 'naga' }] }],
     ['speed', { speed: 0 }],
   ])('menolak data salah di %s', (path, over) => {
     expect(() => validateLevel({ ...data, ...over })).toThrow(path);
@@ -172,20 +187,18 @@ describe('simulasi level 1', () => {
     expect(play(best).history).toEqual([10, 25, 45, 90, 75, 225, 235]);
   });
 
-  test('terbaik tetap menang walau menabrak dua rintangan mana pun', () => {
-    const scores: number[] = [];
-    for (let a = 0; a < 4; a++) {
-      for (let b = a + 1; b < 4; b++) {
-        const { game } = play(best, [a, b]);
-        expect(game.phase).toBe('won');
-        scores.push(game.score);
+  test('menabrak rintangan mana pun membatalkan ronde', () => {
+    level.obstacles.forEach((_, i) => {
+      const game = createGame(level);
+      start(game);
+      while (game.phase === 'running') {
+        const next = level.obstacles.findIndex((_, j) => !game.obstaclesDone[j]);
+        const obstacle = level.obstacles[next];
+        if (obstacle) game.x = xOf(next === i ? obstacle.lane : other(obstacle.lane));
+        update(game, 1 / 60);
       }
-    }
-    expect(Math.min(...scores)).toBe(115);
-  });
-
-  test('menabrak keempat rintangan selalu kalah', () => {
-    expect(combos.every((c) => play(c, [0, 1, 2, 3]).game.phase === 'lost')).toBe(true);
+      expect([game.phase, game.hitBy]).toEqual(['dying', i]);
+    });
   });
 });
 

@@ -155,3 +155,31 @@ canvas {
     transform: scale(1.07);
   }
 }
+
+#ui [data-screen='dying'] {
+  position: fixed;
+  top: 22%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 0 12px;
+  color: #fff;
+  text-align: center;
+  font-family: 'Luckiest Guy', system-ui, sans-serif;
+  text-shadow: 0 4px 0 #7a1020;
+  pointer-events: none;
+}
+#ui [data-screen='dying'][hidden] {
+  display: none;
+}
+#ui [data-screen='dying'] strong {
+  font-size: min(42px, 11vw);
+  font-weight: 400;
+  color: #ffe135;
+}
+#ui [data-screen='dying'] span {
+  font-size: 24px;
+}

@@ -16,5 +16,6 @@ Prototype runner 3D (TypeScript strict, Three.js, Vite, Vitest) untuk satu HP An
 
 ## Aturan
 - `src/core` tidak boleh mengimpor Three.js atau menyentuh DOM.
-- Jangan ubah angka di `level-1.json` atau di test simulasi 64 kombinasi.
+- Jangan ubah angka gerbang di `level-1.json` atau di test simulasi 64 kombinasi.
+- Kena rintangan (tornado, volcano, hole, flood) mengulang ronde dari awal.
 - Tanpa CDN: game harus jalan offline.

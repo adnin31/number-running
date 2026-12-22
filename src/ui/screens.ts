@@ -1,5 +1,13 @@
 import type { Game } from '../core/game';
+import type { ObstacleType } from '../core/types';
 import { createConfetti } from './confetti';
+
+const DEATHS: Record<ObstacleType, string> = {
+  tornado: 'Tersedot tornado!',
+  volcano: 'Kena letusan gunung!',
+  hole: 'Jatuh ke lubang!',
+  flood: 'Kamu tenggelam!',
+};
 
 interface Actions {
   play(): void;
@@ -14,11 +22,15 @@ export function createScreens(actions: Actions) {
   root.innerHTML = `
     <section data-screen="menu">
       <h1>Gate Runner</h1>
-      <p>Kumpulkan angka terbanyak!</p>
+      <p>Kumpulkan angka terbanyak!<br />Kena rintangan, ulang dari awal.</p>
       <p>Skor terbaik: <b data-best></b></p>
       <button data-action="play">Mulai</button>
     </section>
     <button data-screen="running" data-action="pause" aria-label="Jeda">II</button>
+    <div data-screen="dying" role="status">
+      <strong data-death></strong>
+      <span>Mulai dari awal…</span>
+    </div>
     <section data-screen="paused">
       <h2>Jeda</h2>
       <button data-action="resume">Lanjut</button>
@@ -71,6 +83,7 @@ export function createScreens(actions: Actions) {
       });
       text('[data-best]', String(best));
       if (screen !== 'result') confetti.stop();
+      if (screen === 'dying') text('[data-death]', DEATHS[game.level.obstacles[game.hitBy!]!.type]);
       if (screen === 'result') {
         const won = game.phase === 'won';
         result.classList.toggle('win', won);

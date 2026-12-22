@@ -1,5 +1,5 @@
 import { MAX_NUMBER, OPERATION_PATTERN } from '../core/numbers';
-import type { Gate, Level, Obstacle } from '../core/types';
+import { OBSTACLE_TYPES, type Gate, type Level, type Obstacle } from '../core/types';
 
 export class LevelError extends Error {
   constructor(path: string, problem: string) {
@@ -73,10 +73,14 @@ export function validateLevel(data: unknown): Level {
     if (lane !== 'left' && lane !== 'right') {
       throw new LevelError(`obstacles[${i}].lane`, 'harus "left" atau "right"');
     }
+    const type = OBSTACLE_TYPES.find((known) => known === obstacle.type);
+    if (!type) {
+      throw new LevelError(`obstacles[${i}].type`, `harus salah satu dari ${OBSTACLE_TYPES.join(', ')}`);
+    }
     return {
       z: positive(obstacle.z, `obstacles[${i}].z`),
       lane,
-      damage: integer(obstacle.damage, `obstacles[${i}].damage`, 1),
+      type,
     };
   });
 

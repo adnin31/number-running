@@ -1,7 +1,10 @@
 import { finaleDuration } from './duel';
 import { clampDt, clampX } from './move';
-import { applyOperation, clampNumber } from './numbers';
+import { applyOperation } from './numbers';
 import type { Level, LoseReason, Phase, Side } from './types';
+
+/** Lama animasi celaka sebelum ronde diulang dari awal. */
+export const DEATH_DURATION = 1.8;
 
 export const sideOf = (x: number): Side => (x < 0 ? 'left' : 'right');
 
@@ -14,6 +17,9 @@ export interface Game {
   score: number;
   reason: LoseReason | null;
   bossTime: number;
+  deathTime: number;
+  /** Indeks rintangan yang sedang menimpa pemain. */
+  hitBy: number | null;
   gatesDone: boolean[];
   obstaclesDone: boolean[];
 }
@@ -28,6 +34,8 @@ export function createGame(level: Level): Game {
     score: 0,
     reason: null,
     bossTime: 0,
+    deathTime: 0,
+    hitBy: null,
     gatesDone: [],
     obstaclesDone: [],
   };
@@ -42,12 +50,16 @@ export function resetRound(game: Game): void {
   game.score = 0;
   game.reason = null;
   game.bossTime = 0;
+  game.deathTime = 0;
+  game.hitBy = null;
   game.gatesDone = game.level.gates.map(() => false);
   game.obstaclesDone = game.level.obstacles.map(() => false);
 }
 
 export function start(game: Game): void {
-  if (game.phase === 'running' || game.phase === 'paused' || game.phase === 'bossFight') return;
+  if (game.phase === 'running' || game.phase === 'paused' || game.phase === 'bossFight' || game.phase === 'dying') {
+    return;
+  }
   resetRound(game);
   game.phase = 'running';
 }
@@ -66,6 +78,14 @@ export function moveBy(game: Game, dx: number): void {
 
 export function update(game: Game, dt: number): void {
   const step = clampDt(dt);
+  if (game.phase === 'dying') {
+    game.deathTime += step;
+    if (game.deathTime >= DEATH_DURATION) {
+      resetRound(game);
+      game.phase = 'running';
+    }
+    return;
+  }
   if (game.phase === 'bossFight') {
     const duration = finaleDuration(game.number, game.level.bossNumber);
     game.bossTime = Math.min(duration, game.bossTime + step);
@@ -107,7 +127,8 @@ function resolveCrossed(game: Game, before: number, now: number): void {
       run: () => {
         game.obstaclesDone[i] = true;
         if (sideOf(game.x) === obstacle.lane) {
-          game.number = clampNumber(game.number - obstacle.damage);
+          game.phase = 'dying';
+          game.hitBy = i;
         }
       },
     });
@@ -115,6 +136,10 @@ function resolveCrossed(game: Game, before: number, now: number): void {
 
   for (const event of events.sort((a, b) => a.z - b.z)) {
     event.run();
+    if (game.phase === 'dying') {
+      game.z = event.z;
+      return;
+    }
     if (game.number === 0) {
       game.phase = 'lost';
       game.reason = 'Angka habis';

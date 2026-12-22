@@ -13,9 +13,11 @@
     { "z": 290, "left": "-20", "right": "+10" }
   ],
   "obstacles": [
-    { "z": 65,  "lane": "left",  "damage": 10 },
-    { "z": 115, "lane": "right", "damage": 10 },
-    { "z": 215, "lane": "left",  "damage": 10 },
-    { "z": 265, "lane": "right", "damage": 10 }
+    { "z": 65,  "lane": "left",  "type": "tornado" },
+    { "z": 115, "lane": "right", "type": "volcano" },
+    { "z": 165, "lane": "left",  "type": "hole" },
+    { "z": 215, "lane": "right", "type": "flood" },
+    { "z": 265, "lane": "left",  "type": "volcano" },
+    { "z": 310, "lane": "right", "type": "tornado" }
   ]
 }
