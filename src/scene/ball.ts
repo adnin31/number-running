@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 
-const RADIUS = 0.65;
+export const RADIUS = 0.65;
 
 export interface Flag {
   colors: string[];
@@ -51,15 +51,23 @@ export function createBall(flag: Flag) {
   shadow.position.y = 0.03;
   group.add(shadow, ball);
 
+  let size = 1;
+
   return {
     group,
+    get size() {
+      return size;
+    },
+    setSize(next: number) {
+      size = next;
+    },
     bounce(z: number) {
       const height = Math.abs(Math.sin(z * 1.2));
-      ball.position.y = RADIUS + height * 0.22;
+      ball.position.y = RADIUS * size + height * 0.22;
       // Gepeng sedikit saat menyentuh lantai.
       const squash = Math.max(0, 1 - height * 4) * 0.12;
-      ball.scale.set(1 + squash, 1 - squash, 1 + squash);
-      shadow.scale.setScalar(1 - height * 0.25);
+      ball.scale.set(size * (1 + squash), size * (1 - squash), size * (1 + squash));
+      shadow.scale.setScalar(size * (1 - height * 0.25));
     },
   };
 }

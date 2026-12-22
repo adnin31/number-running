@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { BOSS_DURATION, createGame, moveBy, pause, resume, start, update, type Game } from '../src/core/game';
+import { createGame, moveBy, pause, resume, start, update, type Game } from '../src/core/game';
+import { ballSize, planDuels } from '../src/core/duel';
 import { applyOperation, formatOperation } from '../src/core/numbers';
 import { nextBest } from '../src/core/score';
 import type { Level, Side } from '../src/core/types';
@@ -121,7 +122,6 @@ describe('bos, jeda, dan reset', () => {
     start(game);
     finish(game);
     expect(game.phase).toBe(phase);
-    expect(BOSS_DURATION).toBeLessThanOrEqual(1.5);
   });
 
   test('jeda menahan posisi dan angka', () => {
@@ -194,5 +194,22 @@ describe('skor terbaik', () => {
     expect(nextBest(100, 150, true)).toBe(150);
     expect(nextBest(100, 90, true)).toBe(100);
     expect(nextBest(100, 500, false)).toBe(100);
+  });
+});
+
+describe('duel akhir', () => {
+  test.each([
+    [50, [false]],
+    [85, [true, true, false]],
+    [100, [true, true, true]],
+  ])('angka %i melawan satu per satu', (number, wins) => {
+    expect(planDuels(number, 100).map((d) => d.win)).toEqual(wins);
+  });
+
+  test('bola membesar mengikuti angka, dengan batas', () => {
+    expect(ballSize(5)).toBeLessThan(ballSize(10));
+    expect(ballSize(10)).toBeLessThan(ballSize(235));
+    expect(ballSize(1)).toBe(0.6);
+    expect(ballSize(9999)).toBe(1.8);
   });
 });

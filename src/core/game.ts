@@ -1,8 +1,7 @@
+import { finaleDuration } from './duel';
 import { clampDt, clampX } from './move';
 import { applyOperation, clampNumber } from './numbers';
 import type { Level, LoseReason, Phase, Side } from './types';
-
-export const BOSS_DURATION = 1.5;
 
 export const sideOf = (x: number): Side => (x < 0 ? 'left' : 'right');
 
@@ -68,8 +67,9 @@ export function moveBy(game: Game, dx: number): void {
 export function update(game: Game, dt: number): void {
   const step = clampDt(dt);
   if (game.phase === 'bossFight') {
-    game.bossTime = Math.min(BOSS_DURATION, game.bossTime + step);
-    if (game.bossTime >= BOSS_DURATION) finishBossFight(game);
+    const duration = finaleDuration(game.number, game.level.bossNumber);
+    game.bossTime = Math.min(duration, game.bossTime + step);
+    if (game.bossTime >= duration) finishBossFight(game);
     return;
   }
   if (game.phase !== 'running') return;

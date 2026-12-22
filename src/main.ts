@@ -1,4 +1,5 @@
 import './style.css';
+import { createSfx } from './audio/sfx';
 import { clampDt } from './core/move';
 import { createGame, moveBy, pause, resume, start, update } from './core/game';
 import { nextBest } from './core/score';
@@ -16,19 +17,24 @@ import { loadBest, saveBest } from './ui/storage';
 function run(level: Level): void {
   const game = createGame(level);
   const world = createWorld(level.bossZ);
-  const objects = createObjects(world.scene, world.player, level);
-  const arena = createArena(world.scene, world.player, level);
+  const sfx = createSfx();
+  const objects = createObjects(world.scene, world.ball, level, sfx.shatter);
+  const arena = createArena(world.scene, world.ball, level, sfx);
   const debug = createDebug(new URLSearchParams(location.search).get('debug') === '1');
   let best = loadBest();
   let last = 0;
 
   const screens = createScreens({
     play() {
+      sfx.unlock();
       start(game);
       debug.reset();
     },
     pause: () => pause(game),
-    resume: () => resume(game),
+    resume: () => {
+      sfx.unlock();
+      resume(game);
+    },
     toggleDebug: () => debug.toggle(),
   });
 
@@ -52,7 +58,9 @@ function run(level: Level): void {
 
     objects.sync(game, clampDt(seconds));
     world.place(game.x, game.z);
-    arena.sync(game, clampDt(seconds));
+    const view = arena.sync(game, clampDt(seconds));
+    world.camera.position.x = view.shake;
+    world.camera.position.z -= view.advance;
     screens.sync(game, best);
     world.render();
     debug.frame(seconds, game, world.renderer.info.render.calls);

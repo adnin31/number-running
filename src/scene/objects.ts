@@ -1,16 +1,25 @@
 import * as THREE from 'three';
+import { ballSize } from '../core/duel';
 import { sideOf, type Game } from '../core/game';
 import { formatOperation } from '../core/numbers';
 import type { Level } from '../core/types';
+import { RADIUS, type createBall } from './ball';
 import { createLabel } from './label';
 import { createShatter } from './shatter';
+
+type Ball = ReturnType<typeof createBall>;
 
 const SIDE_X = { left: -1.5, right: 1.5 } as const;
 const PANEL = { width: 2.85, height: 2.4 } as const;
 const POP_DURATION = 0.25;
 
 /** Gerbang, rintangan, dan angka karakter. Dibuat sekali lalu dipakai ulang tiap ronde. */
-export function createObjects(scene: THREE.Scene, player: THREE.Object3D, level: Level) {
+export function createObjects(
+  scene: THREE.Scene,
+  ball: Ball,
+  level: Level,
+  onShatter: () => void,
+) {
   const panelGeometry = new THREE.PlaneGeometry(PANEL.width, PANEL.height);
   const textures: Record<'left' | 'right', THREE.Texture>[] = [];
 
@@ -59,9 +68,11 @@ export function createObjects(scene: THREE.Scene, player: THREE.Object3D, level:
   sprite.scale.set(2.4, 1.1, 1);
   sprite.position.y = 2.25;
   sprite.renderOrder = 10;
-  player.add(sprite);
+  ball.group.add(sprite);
 
   let pop = 0;
+  let size = ballSize(level.startNumber);
+  let velocity = 0;
   let shownNumber = level.startNumber;
 
   return {
@@ -78,6 +89,7 @@ export function createObjects(scene: THREE.Scene, player: THREE.Object3D, level:
           pair[side].visible = false;
           origin.set(SIDE_X[side], PANEL.height / 2, -level.gates[i]!.z);
           shatter.burst(textures[i]![side], origin);
+          onShatter();
         }
         broken[i] = done;
       });
@@ -99,6 +111,17 @@ export function createObjects(scene: THREE.Scene, player: THREE.Object3D, level:
       pop = Math.max(0, pop - step);
       const scale = 1 + (pop / POP_DURATION) * 0.45;
       sprite.scale.set(2.4 * scale, 1.1 * scale, 1);
+      // Pegas: ukuran sedikit melewati target lalu menetap.
+      const target = ballSize(game.number);
+      if (game.z === 0) {
+        size = target;
+        velocity = 0;
+      } else {
+        velocity += ((target - size) * 180 - velocity * 14) * step;
+        size += velocity * step;
+      }
+      ball.setSize(size);
+      sprite.position.y = 1.6 + RADIUS * size;
       playerLabel.set(String(game.number));
     },
   };

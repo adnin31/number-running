@@ -63,6 +63,8 @@ export function createWorld(length: number) {
   return {
     scene,
     renderer,
+    camera,
+    ball,
     player,
     unitsPerPixel: () => unitsPerPixel,
     place(x: number, z: number) {

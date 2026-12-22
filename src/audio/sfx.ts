@@ -1,0 +1,68 @@
+/** Efek suara disintesis dengan Web Audio, tanpa file, supaya jalan offline. */
+export function createSfx() {
+  let context: AudioContext | null = null;
+  let noise: AudioBuffer | null = null;
+
+  function envelope(gain: number, start: number, duration: number): GainNode {
+    const node = context!.createGain();
+    node.gain.setValueAtTime(gain, start);
+    node.gain.exponentialRampToValueAtTime(0.001, start + duration);
+    node.connect(context!.destination);
+    return node;
+  }
+
+  function burst(duration: number, frequency: number, gain: number): void {
+    if (!context || !noise) return;
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    const filter = context.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = frequency;
+    source.connect(filter).connect(envelope(gain, context.currentTime, duration));
+    source.start();
+    source.stop(context.currentTime + duration);
+  }
+
+  function tone(type: OscillatorType, from: number, to: number, duration: number, gain: number, delay = 0): void {
+    if (!context) return;
+    const start = context.currentTime + delay;
+    const oscillator = context.createOscillator();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(from, start);
+    oscillator.frequency.exponentialRampToValueAtTime(to, start + duration);
+    oscillator.connect(envelope(gain, start, duration));
+    oscillator.start(start);
+    oscillator.stop(start + duration);
+  }
+
+  return {
+    /** Panggil dari ketukan tombol: browser HP memblokir audio sebelum ada sentuhan. */
+    unlock() {
+      try {
+        context ??= new AudioContext();
+        void context.resume();
+        if (noise) return;
+        noise = context.createBuffer(1, context.sampleRate, context.sampleRate);
+        const data = noise.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+      } catch {
+        context = null;
+      }
+    },
+    shatter() {
+      burst(0.35, 2500, 0.5);
+      [2100, 2900, 3700, 4600].forEach((f, i) => {
+        const pitch = f * (0.9 + Math.random() * 0.2);
+        tone('triangle', pitch, pitch * 0.8, 0.22, 0.09, i * 0.03);
+      });
+    },
+    clang() {
+      burst(0.08, 4000, 0.35);
+      for (const f of [820, 1240, 2090]) tone('square', f, f * 0.97, 0.3, 0.07);
+    },
+    boom() {
+      tone('sine', 170, 40, 0.5, 0.6);
+      burst(0.2, 300, 0.2);
+    },
+  };
+}
