@@ -243,3 +243,6 @@ canvas {
     transform: translateY(7px) rotate(3deg);
   }
 }
+#confetti[hidden] {
+  display: none;
+}
