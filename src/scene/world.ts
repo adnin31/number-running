@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { TRACK_WIDTH } from '../core/move';
-import { createBall } from './ball';
+import { createBall, INDONESIA } from './ball';
 
 const CAMERA_BACK = 9;
 const CAMERA_HEIGHT = 6.5;
@@ -42,7 +42,7 @@ export function createWorld(length: number) {
   }
   scene.add(stripes);
 
-  const ball = createBall();
+  const ball = createBall(INDONESIA);
   const player = ball.group;
   scene.add(player);
 

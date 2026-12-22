@@ -13,7 +13,7 @@ export function createScreens(actions: Actions) {
   root.innerHTML = `
     <section data-screen="menu">
       <h1>Gate Runner</h1>
-      <p>Geser untuk memilih gerbang. Kalahkan bos!</p>
+      <p>Kumpulkan angka terbanyak!</p>
       <p>Skor terbaik: <b data-best></b></p>
       <button data-action="play">Mulai</button>
     </section>
@@ -54,7 +54,7 @@ export function createScreens(actions: Actions) {
       text('[data-best]', String(best));
       if (screen === 'result') {
         text('[data-status]', game.phase === 'won' ? 'Menang!' : 'Kalah');
-        text('[data-reason]', game.reason ?? 'Bos tumbang!');
+        text('[data-reason]', game.reason ?? 'Angka lu paling banyak!');
         text('[data-score]', String(game.score));
       }
     },

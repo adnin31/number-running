@@ -2,7 +2,7 @@ import { clampDt, clampX } from './move';
 import { applyOperation, clampNumber } from './numbers';
 import type { Level, LoseReason, Phase, Side } from './types';
 
-export const BOSS_DURATION = 1.2;
+export const BOSS_DURATION = 1.5;
 
 export const sideOf = (x: number): Side => (x < 0 ? 'left' : 'right');
 
@@ -129,6 +129,6 @@ function finishBossFight(game: Game): void {
     game.phase = 'won';
   } else {
     game.phase = 'lost';
-    game.reason = 'Bos terlalu kuat';
+    game.reason = 'Lawan terlalu kuat';
   }
 }

@@ -14,9 +14,11 @@ export function createObjects(scene: THREE.Scene, player: THREE.Object3D, level:
   const panelGeometry = new THREE.PlaneGeometry(PANEL.width, PANEL.height);
   const textures: Record<'left' | 'right', THREE.Texture>[] = [];
 
-  const gates = level.gates.map((gate) => {
+  const panels: Record<'left' | 'right', THREE.Mesh>[] = [];
+  level.gates.forEach((gate) => {
     const group = new THREE.Group();
     const pair = {} as Record<'left' | 'right', THREE.Texture>;
+    const meshes = {} as Record<'left' | 'right', THREE.Mesh>;
     for (const side of ['left', 'right'] as const) {
       // Panel dan angkanya satu texture, supaya keduanya ikut pecah.
       const label = createLabel(PANEL.width, PANEL.height, 'rgba(37, 99, 235, 0.82)');
@@ -27,16 +29,18 @@ export function createObjects(scene: THREE.Scene, player: THREE.Object3D, level:
         new THREE.MeshBasicMaterial({ map: label.texture, transparent: true, depthWrite: false }),
       );
       panel.position.set(SIDE_X[side], PANEL.height / 2, 0);
+      meshes[side] = panel;
       group.add(panel);
     }
     textures.push(pair);
     group.position.z = -gate.z;
     scene.add(group);
-    return group;
+    panels.push(meshes);
   });
 
   const shatter = createShatter(scene, PANEL.width, PANEL.height, level.speed);
   const broken = level.gates.map(() => false);
+  const passed = level.obstacles.map(() => false);
   const origin = new THREE.Vector3();
 
   const obstacleGeometry = new THREE.BoxGeometry(2.8, 0.9, 0.8);
@@ -64,17 +68,26 @@ export function createObjects(scene: THREE.Scene, player: THREE.Object3D, level:
     sync(game: Game, dt: number) {
       const step = game.phase === 'paused' ? 0 : dt;
       shatter.update(step);
-      gates.forEach((group, i) => {
+      // Hanya gerbang yang dipilih yang pecah; pasangannya tetap berdiri dan dilewati.
+      panels.forEach((pair, i) => {
         const done = game.gatesDone[i]!;
-        group.visible = !done;
-        if (done && !broken[i]) {
+        if (!done) {
+          pair.left.visible = pair.right.visible = true;
+        } else if (!broken[i]) {
           const side = sideOf(game.x);
-          origin.set(SIDE_X[side], PANEL.height / 2, group.position.z);
+          pair[side].visible = false;
+          origin.set(SIDE_X[side], PANEL.height / 2, -level.gates[i]!.z);
           shatter.burst(textures[i]![side], origin);
         }
         broken[i] = done;
       });
-      obstacles.forEach((mesh, i) => (mesh.visible = !game.obstaclesDone[i]));
+      // Rintangan hanya hilang kalau tertabrak.
+      obstacles.forEach((mesh, i) => {
+        const done = game.obstaclesDone[i]!;
+        if (!done) mesh.visible = true;
+        else if (!passed[i]) mesh.visible = sideOf(game.x) !== level.obstacles[i]!.lane;
+        passed[i] = done;
+      });
 
       if (game.z === 0) {
         shatter.clear();

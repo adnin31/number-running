@@ -6,7 +6,7 @@ import type { Level } from './core/types';
 import data from './level/level-1.json';
 import { validateLevel } from './level/validate';
 import { createDrag } from './input/drag';
-import { createBoss } from './scene/boss';
+import { createArena } from './scene/arena';
 import { createObjects } from './scene/objects';
 import { createWorld } from './scene/world';
 import { createDebug } from './ui/debug';
@@ -17,7 +17,7 @@ function run(level: Level): void {
   const game = createGame(level);
   const world = createWorld(level.bossZ);
   const objects = createObjects(world.scene, world.player, level);
-  const boss = createBoss(world.scene, level);
+  const arena = createArena(world.scene, world.player, level);
   const debug = createDebug(new URLSearchParams(location.search).get('debug') === '1');
   let best = loadBest();
   let last = 0;
@@ -52,7 +52,7 @@ function run(level: Level): void {
 
     objects.sync(game, clampDt(seconds));
     world.place(game.x, game.z);
-    boss.sync(game, world.player);
+    arena.sync(game, clampDt(seconds));
     screens.sync(game, best);
     world.render();
     debug.frame(seconds, game, world.renderer.info.render.calls);

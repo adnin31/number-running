@@ -23,4 +23,4 @@ export interface Level {
 }
 
 export type Phase = 'menu' | 'running' | 'paused' | 'bossFight' | 'won' | 'lost';
-export type LoseReason = 'Angka habis' | 'Bos terlalu kuat';
+export type LoseReason = 'Angka habis' | 'Lawan terlalu kuat';
