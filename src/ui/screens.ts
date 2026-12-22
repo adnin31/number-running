@@ -36,7 +36,7 @@ export function createScreens(actions: Actions) {
       <button data-action="resume">Lanjut</button>
     </section>
     <section data-screen="result">
-      <div class="trophy" aria-hidden="true">🏆</div>
+      <div class="emote" aria-hidden="true"></div>
       <h2 data-status></h2>
       <p data-reason></p>
       <p>Skor: <b data-score></b></p>
@@ -87,9 +87,11 @@ export function createScreens(actions: Actions) {
       if (screen === 'result') {
         const won = game.phase === 'won';
         result.classList.toggle('win', won);
-        setStatus(won ? 'MENANG!' : 'Kalah');
-        if (won) confetti.start();
-        text('[data-reason]', game.reason ?? 'Angka lu paling banyak! 🎉');
+        result.classList.toggle('lose', !won);
+        text('.emote', won ? '🏆' : '😭');
+        setStatus(won ? 'MENANG!' : 'KALAH!');
+        confetti.start(won ? 'party' : 'rain');
+        text('[data-reason]', game.reason ? `${game.reason} 💔` : 'Angka lu paling banyak! 🎉');
         text('[data-score]', String(game.score));
       }
     },

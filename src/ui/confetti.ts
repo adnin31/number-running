@@ -1,5 +1,8 @@
 const COLORS = ['#e30613', '#ffffff', '#ffd21f', '#2ec4ff', '#4ade80', '#ff5fa2', '#a855f7'];
 const COUNT = 180;
+const DROPS = 90;
+
+export type Mood = 'party' | 'rain';
 
 interface Piece {
   x: number;
@@ -25,6 +28,7 @@ export function createConfetti() {
   let pieces: Piece[] = [];
   let frame = 0;
   let last = 0;
+  let mood: Mood = 'party';
 
   const piece = (x: number, y: number, vx: number, vy: number): Piece => ({
     x,
@@ -45,6 +49,13 @@ export function createConfetti() {
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.clearRect(0, 0, innerWidth, innerHeight);
     for (const p of pieces) {
+      if (mood === 'rain') {
+        p.y += p.vy * dt;
+        if (p.y > innerHeight) p.y = random(-80, 0);
+        context.fillStyle = 'rgba(170, 215, 255, 0.75)';
+        context.fillRect(p.x, p.y, 2.5, p.height * 1.6);
+        continue;
+      }
       // Ledakan awal melambat karena gesekan udara, lalu melayang turun.
       p.vx *= 1 - 1.6 * dt;
       p.vy += (170 - p.vy) * 1.6 * dt;
@@ -64,13 +75,17 @@ export function createConfetti() {
   }
 
   return {
-    start() {
+    start(next: Mood) {
+      mood = next;
       const ratio = Math.min(devicePixelRatio, 2);
       canvas.width = innerWidth * ratio;
       canvas.height = innerHeight * ratio;
       canvas.hidden = false;
-      // Dua semburan dari pojok bawah.
-      pieces = Array.from({ length: COUNT }, (_, i) => {
+      // Pesta: dua semburan dari pojok bawah. Kalah: hujan.
+      pieces = Array.from({ length: mood === 'rain' ? DROPS : COUNT }, (_, i) => {
+        if (mood === 'rain') {
+          return piece(random(0, innerWidth), random(-innerHeight, innerHeight), 0, random(420, 640));
+        }
         const left = i % 2 === 0;
         return piece(
           left ? 0 : innerWidth,

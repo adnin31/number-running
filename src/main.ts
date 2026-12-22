@@ -59,6 +59,8 @@ function run(level: Level): void {
       best = nextBest(best, game.score, true);
       saveBest(best);
       sfx.fanfare();
+    } else if (before !== 'lost' && game.phase === 'lost') {
+      sfx.sad();
     }
 
     objects.sync(game, clampDt(seconds));

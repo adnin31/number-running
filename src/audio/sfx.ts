@@ -80,6 +80,11 @@ export function createSfx() {
       for (const f of [1047, 1319, 1568]) tone('square', f, f, 0.8, 0.07, 0.42);
       for (const f of [262, 392]) tone('triangle', f, f, 0.9, 0.18, 0.42);
     },
+    sad() {
+      // Terompet lesu yang turun.
+      [392, 370, 349].forEach((f, i) => tone('sawtooth', f, f * 0.98, 0.32, 0.08, i * 0.34));
+      tone('sawtooth', 330, 262, 0.9, 0.09, 1.02);
+    },
     boom() {
       tone('sine', 170, 40, 0.5, 0.6);
       burst(0.2, 300, 0.2);
