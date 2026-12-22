@@ -60,6 +60,12 @@ export function createSfx() {
       burst(0.08, 4000, 0.35);
       for (const f of [820, 1240, 2090]) tone('square', f, f * 0.97, 0.3, 0.07);
     },
+    fanfare() {
+      // Do-mi-sol-do naik, ditutup akor panjang.
+      [523, 659, 784].forEach((f, i) => tone('square', f, f, 0.16, 0.09, i * 0.13));
+      for (const f of [1047, 1319, 1568]) tone('square', f, f, 0.8, 0.07, 0.42);
+      for (const f of [262, 392]) tone('triangle', f, f, 0.9, 0.18, 0.42);
+    },
     boom() {
       tone('sine', 170, 40, 0.5, 0.6);
       burst(0.2, 300, 0.2);

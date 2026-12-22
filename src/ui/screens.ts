@@ -1,4 +1,5 @@
 import type { Game } from '../core/game';
+import { createConfetti } from './confetti';
 
 interface Actions {
   play(): void;
@@ -23,6 +24,7 @@ export function createScreens(actions: Actions) {
       <button data-action="resume">Lanjut</button>
     </section>
     <section data-screen="result">
+      <div class="trophy" aria-hidden="true">🏆</div>
       <h2 data-status></h2>
       <p data-reason></p>
       <p>Skor: <b data-score></b></p>
@@ -42,6 +44,22 @@ export function createScreens(actions: Actions) {
   const text = (selector: string, value: string) =>
     root.querySelectorAll(selector).forEach((el) => (el.textContent = value));
   let shown = '';
+  const confetti = createConfetti();
+  const result = root.querySelector<HTMLElement>('[data-screen=result]')!;
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+
+  /** Tiap huruf jadi elemen sendiri supaya bisa melompat bergantian. */
+  function setStatus(value: string): void {
+    status.setAttribute('aria-label', value);
+    status.replaceChildren(
+      ...[...value].map((letter, i) => {
+        const span = document.createElement('span');
+        span.textContent = letter;
+        span.style.setProperty('--i', String(i));
+        return span;
+      }),
+    );
+  }
 
   return {
     sync(game: Game, best: number) {
@@ -52,9 +70,13 @@ export function createScreens(actions: Actions) {
         el.hidden = el.dataset.screen !== screen;
       });
       text('[data-best]', String(best));
+      if (screen !== 'result') confetti.stop();
       if (screen === 'result') {
-        text('[data-status]', game.phase === 'won' ? 'Menang!' : 'Kalah');
-        text('[data-reason]', game.reason ?? 'Angka lu paling banyak!');
+        const won = game.phase === 'won';
+        result.classList.toggle('win', won);
+        setStatus(won ? 'MENANG!' : 'Kalah');
+        if (won) confetti.start();
+        text('[data-reason]', game.reason ?? 'Angka lu paling banyak! 🎉');
         text('[data-score]', String(game.score));
       }
     },

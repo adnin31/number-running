@@ -1,3 +1,4 @@
+import '@fontsource/luckiest-guy/400.css';
 import './style.css';
 import { createSfx } from './audio/sfx';
 import { clampDt } from './core/move';
@@ -54,6 +55,7 @@ function run(level: Level): void {
     if (before !== 'won' && game.phase === 'won') {
       best = nextBest(best, game.score, true);
       saveBest(best);
+      sfx.fanfare();
     }
 
     objects.sync(game, clampDt(seconds));
